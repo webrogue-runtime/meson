@@ -1079,6 +1079,30 @@ class WASMDynamicLinker(GnuLikeDynamicLinkerMixin, PosixDynamicLinkerMixin, Dyna
                          ) -> T.Tuple[T.List[str], T.Set[bytes]]:
         return ([], set())
 
+class WASMLDDynamicLinker(GnuLikeDynamicLinkerMixin, PosixDynamicLinkerMixin, DynamicLinker):
+
+    """LLVM's wasm-ld."""
+
+    id = 'ld.wasm-ld'
+
+    def no_undefined_args(self) -> T.List[str]:
+        return []
+
+    def get_allow_undefined_args(self) -> T.List[str]:
+        return ['-Wl,--allow-undefined']
+
+    def get_soname_args(self, prefix: str, shlib_name: str, suffix: str,
+                        soversion: str, darwin_versions: T.Tuple[str, str]
+                        ) -> T.List[str]:
+        raise MesonException(f'{self.id} does not support shared libraries.')
+
+    def get_asneeded_args(self) -> T.List[str]:
+        return []
+
+    def build_rpath_args(self, build_dir: str, from_dir: str, target: BuildTarget,
+                         extra_paths: T.Optional[T.List[str]] = None
+                         ) -> T.Tuple[T.List[str], T.Set[bytes]]:
+        return ([], set())
 
 class CcrxDynamicLinker(DynamicLinker):
 

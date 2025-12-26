@@ -25,7 +25,7 @@ from pathlib import Path
 from ... import arglist
 from ... import mesonlib
 from ... import mlog
-from ...linkers.linkers import GnuLikeDynamicLinkerMixin, SolarisDynamicLinker, CompCertDynamicLinker
+from ...linkers.linkers import GnuLikeDynamicLinkerMixin, SolarisDynamicLinker, CompCertDynamicLinker, WASMLDDynamicLinker
 from ...mesonlib import LibType
 from .. import compilers
 from ..compilers import CompileCheckMode
@@ -73,7 +73,7 @@ class CLikeCompilerArgs(arglist.CompilerArgs):
         # This covers all ld.bfd, ld.gold, ld.gold, and xild on Linux, which
         # all act like (or are) gnu ld
         # TODO: this could probably be added to the DynamicLinker instead
-        if isinstance(self.compiler.linker, (GnuLikeDynamicLinkerMixin, SolarisDynamicLinker, CompCertDynamicLinker)):
+        if isinstance(self.compiler.linker, (GnuLikeDynamicLinkerMixin, SolarisDynamicLinker, CompCertDynamicLinker)) and not isinstance(self.compiler.linker, WASMLDDynamicLinker) :
             group_start = -1
             group_end = -1
             for i, each in enumerate(new):
@@ -569,7 +569,8 @@ class CLikeCompiler(Compiler):
         res = self.cached_run(t, extra_args=extra_args,
                               dependencies=dependencies)
         if not res.compiled:
-            return -1, False
+            raise mesonlib.EnvironmentException('Could not compile sizeof test binary.')
+            # return -1, False
         if res.returncode != 0:
             raise mesonlib.EnvironmentException('Could not run sizeof test binary.')
         return int(res.stdout), res.cached
